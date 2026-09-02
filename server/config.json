@@ -1,4 +1,6 @@
 {
   "empresaNombre": "DTM Jacaltenango",
-  "loginSubtitle": "Sistema de Tickets de Soporte DTM Jacaltenango"
+  "loginSubtitle": "Sistema de Tickets de Soporte DTM Jacaltenango",
+  "logoPath": "company-logo.png",
+  "faviconPath": "company-favicon.ico"
 }

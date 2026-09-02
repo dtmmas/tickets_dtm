@@ -51,6 +51,7 @@ function App() {
   });
   const [brandPalette, setBrandPalette] = useState(DEFAULT_BRAND);
   const [showTopActions, setShowTopActions] = useState(true);
+  const [desktopSection, setDesktopSection] = useState('tickets');
   const mainScrollRef = useRef(null);
   const lastScrollTopRef = useRef(0);
   const topActionsLockUntilRef = useRef(0);
@@ -71,6 +72,7 @@ function App() {
   const canOpenUsersManager = canManageUsers || canManageRoles;
   const isAdmin = (user?.rol || user?.role?.nombre) === 'admin';
   const isTechnician = (user?.rol || user?.role?.nombre) === 'tecnico';
+  const showDesktopSectionSwitcher = canViewDashboard && canViewTickets;
 
   // Filtros de listado
   const [filterEstado, setFilterEstado] = useState('pendiente');
@@ -383,6 +385,21 @@ function App() {
     };
   }, [isAuthenticated]);
 
+  useEffect(() => {
+    if (!showDesktopSectionSwitcher) {
+      if (canViewTickets) {
+        setDesktopSection('tickets');
+      } else if (canViewDashboard) {
+        setDesktopSection('dashboard');
+      }
+      return;
+    }
+
+    if (desktopSection !== 'tickets' && desktopSection !== 'dashboard') {
+      setDesktopSection('tickets');
+    }
+  }, [canViewDashboard, canViewTickets, desktopSection, showDesktopSectionSwitcher]);
+
   // Actualizar estadísticas cuando cambian los tickets
   useEffect(() => {
     const stats = {
@@ -683,16 +700,64 @@ function App() {
           <main ref={mainScrollRef} className="flex-1 flex flex-col min-h-0 overflow-y-auto md:overflow-hidden">
             <div className="w-full mx-auto mt-4 mb-4 px-3 sm:px-6 flex flex-col min-h-full md:h-full md:min-h-0">
               {canViewDashboard && (
-              <div className="flex-none mb-4">
-                <Dashboard 
-                  estadisticas={estadisticas} 
-                  onAddTicket={handleAddTicket} 
-                  canCreateTicket={canCreateTickets}
-                  brandPalette={brandPalette}
-                />
-              </div>
+                <div className="flex-none mb-4 md:hidden">
+                  <Dashboard
+                    estadisticas={estadisticas}
+                    onAddTicket={handleAddTicket}
+                    canCreateTicket={canCreateTickets}
+                    brandPalette={brandPalette}
+                  />
+                </div>
               )}
-              <div className="flex flex-col bg-white rounded-lg shadow relative overflow-visible md:flex-1 md:min-h-0 md:overflow-hidden">
+              {showDesktopSectionSwitcher && (
+                <div className="hidden md:flex flex-none mb-4 items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">Vista de trabajo</p>
+                    <p className="text-xs text-slate-500">Cambia entre el resumen general y el listado para aprovechar mejor el ancho en web.</p>
+                  </div>
+                  <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setDesktopSection('tickets')}
+                      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${desktopSection === 'tickets' ? 'shadow-sm' : 'text-slate-600'}`}
+                      style={desktopSection === 'tickets'
+                        ? {
+                            backgroundColor: brandPalette.primary,
+                            color: brandPalette.textOnPrimary,
+                            borderColor: brandPalette.deep
+                          }
+                        : undefined}
+                    >
+                      Tickets
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDesktopSection('dashboard')}
+                      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${desktopSection === 'dashboard' ? 'shadow-sm' : 'text-slate-600'}`}
+                      style={desktopSection === 'dashboard'
+                        ? {
+                            backgroundColor: brandPalette.primary,
+                            color: brandPalette.textOnPrimary,
+                            borderColor: brandPalette.deep
+                          }
+                        : undefined}
+                    >
+                      Dashboard
+                    </button>
+                  </div>
+                </div>
+              )}
+              {canViewDashboard && (!showDesktopSectionSwitcher || desktopSection === 'dashboard') && (
+                <div className="hidden md:block flex-none mb-4">
+                  <Dashboard
+                    estadisticas={estadisticas}
+                    onAddTicket={handleAddTicket}
+                    canCreateTicket={canCreateTickets}
+                    brandPalette={brandPalette}
+                  />
+                </div>
+              )}
+              <div className={`flex flex-col bg-white rounded-lg shadow relative overflow-visible md:flex-1 md:min-h-0 md:overflow-hidden ${showDesktopSectionSwitcher && desktopSection === 'dashboard' ? 'md:hidden' : ''}`}>
                 {loading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-20">
                     <div className="h-6 w-6 rounded-full border-4 border-gray-300 border-t-transparent animate-spin" />
