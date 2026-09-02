@@ -52,6 +52,7 @@ function App() {
   const [brandPalette, setBrandPalette] = useState(DEFAULT_BRAND);
   const [showTopActions, setShowTopActions] = useState(true);
   const [desktopSection, setDesktopSection] = useState('tickets');
+  const [showCompactFilters, setShowCompactFilters] = useState(false);
   const mainScrollRef = useRef(null);
   const lastScrollTopRef = useRef(0);
   const topActionsLockUntilRef = useRef(0);
@@ -79,6 +80,7 @@ function App() {
   const [filterTipo, setFilterTipo] = useState('');
   const [filterQuery, setFilterQuery] = useState('');
   const [viewMode, setViewMode] = useState('lista'); // 'lista' | 'calendario'
+  const activeFilterCount = [filterEstado, filterTipo, filterQuery].filter(Boolean).length;
 
   // Tickets filtrados por estado y tipo
   const filteredTickets = useMemo(() => {
@@ -399,6 +401,12 @@ function App() {
       setDesktopSection('tickets');
     }
   }, [canViewDashboard, canViewTickets, desktopSection, showSectionSwitcher]);
+
+  useEffect(() => {
+    if (desktopSection === 'dashboard') {
+      setShowCompactFilters(false);
+    }
+  }, [desktopSection]);
 
   // Actualizar estadísticas cuando cambian los tickets
   useEffect(() => {
@@ -759,55 +767,74 @@ function App() {
                 <div className="p-4 flex-none border-b border-gray-100">
                   {/* Filtros por tipo y estado */}
                   <div className="flex flex-col lg:flex-row lg:items-end gap-3">
-                    <div className="flex-1 min-w-full lg:min-w-[220px]">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-                      <input
-                        type="text"
-                        value={filterQuery}
-                        onChange={(e) => setFilterQuery(toUpperValue(e.target.value))}
-                        placeholder="Nombre del cliente o teléfono"
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
-                      <div className="flex-1 lg:flex-none">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-                        <select
-                          value={filterEstado}
-                          onChange={(e) => setFilterEstado(e.target.value)}
-                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    <div className="flex flex-col gap-3 flex-1">
+                      <div className="flex items-center justify-between gap-3 lg:hidden">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700">Filtros</label>
+                          <p className="text-xs text-slate-500">Oculta o muestra los filtros en pantallas pequenas.</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowCompactFilters((prev) => !prev)}
+                          className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
                         >
-                          <option value="">Todos</option>
-                          {estadosTicket.map((estado) => (
-                            <option key={estado} value={estado}>
-                              {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                            </option>
-                          ))}
-                        </select>
+                          {showCompactFilters ? 'Ocultar' : 'Mostrar'}
+                          {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                        </button>
                       </div>
-                      <div className="flex-1 lg:flex-none">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Soporte</label>
-                        <select
-                          value={filterTipo}
-                          onChange={(e) => setFilterTipo(e.target.value)}
-                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                        >
-                          <option value="">Todos</option>
-                          {tiposSoporte.map((tipo) => (
-                            <option key={tipo.id} value={tipo.nombre}>{tipo.nombre}</option>
-                          ))}
-                        </select>
+
+                      <div className={`${showCompactFilters ? 'flex' : 'hidden'} flex-col gap-3 lg:flex`}>
+                        <div className="flex-1 min-w-full lg:min-w-[220px]">
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
+                          <input
+                            type="text"
+                            value={filterQuery}
+                            onChange={(e) => setFilterQuery(toUpperValue(e.target.value))}
+                            placeholder="Nombre del cliente o teléfono"
+                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
+                          <div className="flex-1 lg:flex-none">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                            <select
+                              value={filterEstado}
+                              onChange={(e) => setFilterEstado(e.target.value)}
+                              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                            >
+                              <option value="">Todos</option>
+                              {estadosTicket.map((estado) => (
+                                <option key={estado} value={estado}>
+                                  {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="flex-1 lg:flex-none">
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Soporte</label>
+                            <select
+                              value={filterTipo}
+                              onChange={(e) => setFilterTipo(e.target.value)}
+                              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                            >
+                              <option value="">Todos</option>
+                              {tiposSoporte.map((tipo) => (
+                                <option key={tipo.id} value={tipo.nombre}>{tipo.nombre}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        {(filterEstado || filterTipo || filterQuery) && (
+                          <button
+                            type="button"
+                            onClick={() => { setFilterEstado(''); setFilterTipo(''); setFilterQuery(''); }}
+                            className="w-full lg:w-auto rounded-md border border-gray-300 bg-gray-100 text-gray-700 px-3 py-2 text-sm hover:bg-gray-200"
+                          >
+                            Limpiar filtros
+                          </button>
+                        )}
                       </div>
                     </div>
-                    {(filterEstado || filterTipo || filterQuery) && (
-                      <button
-                        type="button"
-                        onClick={() => { setFilterEstado(''); setFilterTipo(''); setFilterQuery(''); }}
-                        className="w-full lg:w-auto rounded-md border border-gray-300 bg-gray-100 text-gray-700 px-3 py-2 text-sm hover:bg-gray-200"
-                      >
-                        Limpiar filtros
-                      </button>
-                    )}
                     <div className="ml-0 lg:ml-auto w-full lg:w-auto">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Vista</label>
                       <div className="flex gap-2">

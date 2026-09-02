@@ -273,14 +273,7 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
       <div className="flex-none mb-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div
-              className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] mb-2"
-              style={softBadgeStyle}
-            >
-              Operacion diaria
-            </div>
             <h2 className="text-xl font-semibold text-gray-800">Listado de Tickets</h2>
-            <p className="text-sm text-slate-500 mt-1">Consulta, actualiza y audita tickets con el branding corporativo activo.</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-500 self-start lg:self-auto">
             <span
