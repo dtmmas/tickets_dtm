@@ -52,6 +52,7 @@ function App() {
   const [brandPalette, setBrandPalette] = useState(DEFAULT_BRAND);
   const [showTopActions, setShowTopActions] = useState(true);
   const [desktopSection, setDesktopSection] = useState('tickets');
+  const [showCompactFilters, setShowCompactFilters] = useState(false);
   const mainScrollRef = useRef(null);
   const lastScrollTopRef = useRef(0);
   const topActionsLockUntilRef = useRef(0);
@@ -79,6 +80,7 @@ function App() {
   const [filterTipo, setFilterTipo] = useState('');
   const [filterQuery, setFilterQuery] = useState('');
   const [viewMode, setViewMode] = useState('lista'); // 'lista' | 'calendario'
+  const activeFilterCount = [filterEstado, filterTipo, filterQuery].filter(Boolean).length;
 
   // Tickets filtrados por estado y tipo
   const filteredTickets = useMemo(() => {
@@ -400,6 +402,12 @@ function App() {
     }
   }, [canViewDashboard, canViewTickets, desktopSection, showSectionSwitcher]);
 
+  useEffect(() => {
+    if (desktopSection === 'dashboard') {
+      setShowCompactFilters(false);
+    }
+  }, [desktopSection]);
+
   // Actualizar estadísticas cuando cambian los tickets
   useEffect(() => {
     const stats = {
@@ -700,11 +708,11 @@ function App() {
           <main ref={mainScrollRef} className="flex-1 flex flex-col min-h-0 overflow-y-auto lg:overflow-hidden">
             <div className="w-full mx-auto mt-4 mb-4 px-3 sm:px-6 flex flex-col min-h-full lg:h-full lg:min-h-0">
               {showSectionSwitcher && (
-                <div className="flex-none mb-4 rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-800">Vista de trabajo</p>
-                      <p className="text-xs text-slate-500">Cambia entre resumen y tickets para aprovechar mejor el espacio en telefono, tablet y web.</p>
+                <div className="flex-none mb-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm sm:px-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Vista</p>
+                      <p className="text-sm font-semibold text-slate-800">Prioridad al listado</p>
                     </div>
                     <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1">
                       <button
@@ -756,66 +764,25 @@ function App() {
                   </div>
                 )}
                 
-                <div className="p-4 flex-none border-b border-gray-100">
-                  {/* Filtros por tipo y estado */}
-                  <div className="flex flex-col lg:flex-row lg:items-end gap-3">
-                    <div className="flex-1 min-w-full lg:min-w-[220px]">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
-                      <input
-                        type="text"
-                        value={filterQuery}
-                        onChange={(e) => setFilterQuery(toUpperValue(e.target.value))}
-                        placeholder="Nombre del cliente o teléfono"
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
-                      <div className="flex-1 lg:flex-none">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-                        <select
-                          value={filterEstado}
-                          onChange={(e) => setFilterEstado(e.target.value)}
-                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                        >
-                          <option value="">Todos</option>
-                          {estadosTicket.map((estado) => (
-                            <option key={estado} value={estado}>
-                              {estado.charAt(0).toUpperCase() + estado.slice(1)}
-                            </option>
-                          ))}
-                        </select>
+                <div className="p-3 sm:p-4 flex-none border-b border-gray-100">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+                      <div className="flex-1 min-w-full xl:min-w-[280px]">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Buscar ticket</label>
+                        <input
+                          type="text"
+                          value={filterQuery}
+                          onChange={(e) => setFilterQuery(toUpperValue(e.target.value))}
+                          placeholder="Nombre del cliente o teléfono"
+                          className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                        />
                       </div>
-                      <div className="flex-1 lg:flex-none">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Soporte</label>
-                        <select
-                          value={filterTipo}
-                          onChange={(e) => setFilterTipo(e.target.value)}
-                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                        >
-                          <option value="">Todos</option>
-                          {tiposSoporte.map((tipo) => (
-                            <option key={tipo.id} value={tipo.nombre}>{tipo.nombre}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    {(filterEstado || filterTipo || filterQuery) && (
-                      <button
-                        type="button"
-                        onClick={() => { setFilterEstado(''); setFilterTipo(''); setFilterQuery(''); }}
-                        className="w-full lg:w-auto rounded-md border border-gray-300 bg-gray-100 text-gray-700 px-3 py-2 text-sm hover:bg-gray-200"
-                      >
-                        Limpiar filtros
-                      </button>
-                    )}
-                    <div className="ml-0 lg:ml-auto w-full lg:w-auto">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Vista</label>
-                      <div className="flex gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 xl:flex gap-2 xl:ml-auto">
                         <button
                           type="button"
                           onClick={() => setViewMode('lista')}
                           disabled={!canViewTickets}
-                          className={`flex-1 lg:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'lista' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
+                          className={`rounded-xl border px-3 py-2.5 text-sm transition ${viewMode === 'lista' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
                           style={viewMode === 'lista'
                             ? {
                                 backgroundColor: brandPalette.primary,
@@ -831,7 +798,7 @@ function App() {
                           type="button"
                           onClick={() => setViewMode('calendario')}
                           disabled={!canViewCalendar}
-                          className={`flex-1 lg:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'calendario' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
+                          className={`rounded-xl border px-3 py-2.5 text-sm transition ${viewMode === 'calendario' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
                           style={viewMode === 'calendario'
                             ? {
                                 backgroundColor: brandPalette.primary,
@@ -843,8 +810,80 @@ function App() {
                         >
                           Calendario
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowCompactFilters((prev) => !prev)}
+                          className="rounded-xl border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-700 transition hover:bg-gray-100"
+                        >
+                          Filtros {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+                        </button>
+                        {(filterEstado || filterTipo || filterQuery) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFilterEstado('pendiente');
+                              setFilterTipo('');
+                              setFilterQuery('');
+                            }}
+                            className="rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700 transition hover:bg-gray-100"
+                          >
+                            Limpiar
+                          </button>
+                        )}
                       </div>
                     </div>
+
+                    <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Total</div>
+                        <div className="mt-1 text-lg font-semibold text-slate-800">{estadisticas.total}</div>
+                      </div>
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">Pendientes</div>
+                        <div className="mt-1 text-lg font-semibold text-amber-800">{estadisticas.pendientes}</div>
+                      </div>
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">Resueltos</div>
+                        <div className="mt-1 text-lg font-semibold text-emerald-800">{estadisticas.resueltos}</div>
+                      </div>
+                      <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-700">Cancelados</div>
+                        <div className="mt-1 text-lg font-semibold text-rose-800">{estadisticas.cancelados}</div>
+                      </div>
+                    </div>
+
+                    {showCompactFilters && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(180px,220px)_minmax(220px,260px)] gap-3">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                          <select
+                            value={filterEstado}
+                            onChange={(e) => setFilterEstado(e.target.value)}
+                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                          >
+                            <option value="">Todos</option>
+                            {estadosTicket.map((estado) => (
+                              <option key={estado} value={estado}>
+                                {estado.charAt(0).toUpperCase() + estado.slice(1)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Soporte</label>
+                          <select
+                            value={filterTipo}
+                            onChange={(e) => setFilterTipo(e.target.value)}
+                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                          >
+                            <option value="">Todos</option>
+                            {tiposSoporte.map((tipo) => (
+                              <option key={tipo.id} value={tipo.nombre}>{tipo.nombre}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
