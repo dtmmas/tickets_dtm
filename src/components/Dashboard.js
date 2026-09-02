@@ -2,7 +2,7 @@ import React from 'react';
 
 const StatCard = ({ title, value, color, accent }) => (
   <div
-    className="rounded-2xl border bg-white/95 shadow-sm p-4 h-28"
+    className="rounded-2xl border bg-white/95 shadow-sm p-4 min-h-[112px]"
     style={{
       borderColor: accent || 'rgba(226, 232, 240, 1)',
       boxShadow: accent ? `0 12px 28px ${accent}` : undefined
@@ -26,7 +26,7 @@ const Dashboard = ({ estadisticas, onAddTicket, canCreateTicket = true, brandPal
 
   return (
     <div className="mt-2">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
         <div>
           <div
             className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]"
@@ -42,7 +42,7 @@ const Dashboard = ({ estadisticas, onAddTicket, canCreateTicket = true, brandPal
         {canCreateTicket && (
           <button
             onClick={onAddTicket}
-            className="inline-flex items-center justify-center rounded-2xl text-white px-4 py-2.5 text-sm font-semibold transition"
+            className="inline-flex w-full sm:w-auto items-center justify-center rounded-2xl text-white px-4 py-2.5 text-sm font-semibold transition"
             style={{
               backgroundColor: brandPalette?.primary || '#4f46e5',
               boxShadow: `0 12px 30px ${brandPalette?.softer || 'rgba(79, 70, 229, 0.18)'}`
@@ -53,7 +53,7 @@ const Dashboard = ({ estadisticas, onAddTicket, canCreateTicket = true, brandPal
           </button>
         )}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <StatCard title="Total de Tickets" value={estadisticas.total} color={totalColor} accent={totalAccent} />
         <StatCard title="Pendientes" value={estadisticas.pendientes} color="#f59e0b" accent="rgba(245, 158, 11, 0.12)" />
         <StatCard title="Resueltos" value={estadisticas.resueltos} color="#22c55e" accent="rgba(34, 197, 94, 0.12)" />

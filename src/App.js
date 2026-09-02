@@ -72,7 +72,7 @@ function App() {
   const canOpenUsersManager = canManageUsers || canManageRoles;
   const isAdmin = (user?.rol || user?.role?.nombre) === 'admin';
   const isTechnician = (user?.rol || user?.role?.nombre) === 'tecnico';
-  const showDesktopSectionSwitcher = canViewDashboard && canViewTickets;
+  const showSectionSwitcher = canViewDashboard && canViewTickets;
 
   // Filtros de listado
   const [filterEstado, setFilterEstado] = useState('pendiente');
@@ -386,7 +386,7 @@ function App() {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    if (!showDesktopSectionSwitcher) {
+    if (!showSectionSwitcher) {
       if (canViewTickets) {
         setDesktopSection('tickets');
       } else if (canViewDashboard) {
@@ -398,7 +398,7 @@ function App() {
     if (desktopSection !== 'tickets' && desktopSection !== 'dashboard') {
       setDesktopSection('tickets');
     }
-  }, [canViewDashboard, canViewTickets, desktopSection, showDesktopSectionSwitcher]);
+  }, [canViewDashboard, canViewTickets, desktopSection, showSectionSwitcher]);
 
   // Actualizar estadísticas cuando cambian los tickets
   useEffect(() => {
@@ -697,10 +697,50 @@ function App() {
             </button>
           )}
 
-          <main ref={mainScrollRef} className="flex-1 flex flex-col min-h-0 overflow-y-auto md:overflow-hidden">
-            <div className="w-full mx-auto mt-4 mb-4 px-3 sm:px-6 flex flex-col min-h-full md:h-full md:min-h-0">
-              {canViewDashboard && (
-                <div className="flex-none mb-4 md:hidden">
+          <main ref={mainScrollRef} className="flex-1 flex flex-col min-h-0 overflow-y-auto lg:overflow-hidden">
+            <div className="w-full mx-auto mt-4 mb-4 px-3 sm:px-6 flex flex-col min-h-full lg:h-full lg:min-h-0">
+              {showSectionSwitcher && (
+                <div className="flex-none mb-4 rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">Vista de trabajo</p>
+                      <p className="text-xs text-slate-500">Cambia entre resumen y tickets para aprovechar mejor el espacio en telefono, tablet y web.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1">
+                      <button
+                        type="button"
+                        onClick={() => setDesktopSection('tickets')}
+                        className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${desktopSection === 'tickets' ? 'shadow-sm' : 'text-slate-600'}`}
+                        style={desktopSection === 'tickets'
+                          ? {
+                              backgroundColor: brandPalette.primary,
+                              color: brandPalette.textOnPrimary,
+                              borderColor: brandPalette.deep
+                            }
+                          : undefined}
+                      >
+                        Tickets
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDesktopSection('dashboard')}
+                        className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${desktopSection === 'dashboard' ? 'shadow-sm' : 'text-slate-600'}`}
+                        style={desktopSection === 'dashboard'
+                          ? {
+                              backgroundColor: brandPalette.primary,
+                              color: brandPalette.textOnPrimary,
+                              borderColor: brandPalette.deep
+                            }
+                          : undefined}
+                      >
+                        Dashboard
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {canViewDashboard && (!showSectionSwitcher || desktopSection === 'dashboard') && (
+                <div className="flex-none mb-4">
                   <Dashboard
                     estadisticas={estadisticas}
                     onAddTicket={handleAddTicket}
@@ -709,55 +749,7 @@ function App() {
                   />
                 </div>
               )}
-              {showDesktopSectionSwitcher && (
-                <div className="hidden md:flex flex-none mb-4 items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">Vista de trabajo</p>
-                    <p className="text-xs text-slate-500">Cambia entre el resumen general y el listado para aprovechar mejor el ancho en web.</p>
-                  </div>
-                  <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1">
-                    <button
-                      type="button"
-                      onClick={() => setDesktopSection('tickets')}
-                      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${desktopSection === 'tickets' ? 'shadow-sm' : 'text-slate-600'}`}
-                      style={desktopSection === 'tickets'
-                        ? {
-                            backgroundColor: brandPalette.primary,
-                            color: brandPalette.textOnPrimary,
-                            borderColor: brandPalette.deep
-                          }
-                        : undefined}
-                    >
-                      Tickets
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDesktopSection('dashboard')}
-                      className={`rounded-xl px-4 py-2 text-sm font-medium transition ${desktopSection === 'dashboard' ? 'shadow-sm' : 'text-slate-600'}`}
-                      style={desktopSection === 'dashboard'
-                        ? {
-                            backgroundColor: brandPalette.primary,
-                            color: brandPalette.textOnPrimary,
-                            borderColor: brandPalette.deep
-                          }
-                        : undefined}
-                    >
-                      Dashboard
-                    </button>
-                  </div>
-                </div>
-              )}
-              {canViewDashboard && (!showDesktopSectionSwitcher || desktopSection === 'dashboard') && (
-                <div className="hidden md:block flex-none mb-4">
-                  <Dashboard
-                    estadisticas={estadisticas}
-                    onAddTicket={handleAddTicket}
-                    canCreateTicket={canCreateTickets}
-                    brandPalette={brandPalette}
-                  />
-                </div>
-              )}
-              <div className={`flex flex-col bg-white rounded-lg shadow relative overflow-visible md:flex-1 md:min-h-0 md:overflow-hidden ${showDesktopSectionSwitcher && desktopSection === 'dashboard' ? 'md:hidden' : ''}`}>
+              <div className={`flex flex-col bg-white rounded-lg shadow relative overflow-visible lg:flex-1 lg:min-h-0 lg:overflow-hidden ${showSectionSwitcher && desktopSection === 'dashboard' ? 'hidden' : ''}`}>
                 {loading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-white/70 z-20">
                     <div className="h-6 w-6 rounded-full border-4 border-gray-300 border-t-transparent animate-spin" />
@@ -766,8 +758,8 @@ function App() {
                 
                 <div className="p-4 flex-none border-b border-gray-100">
                   {/* Filtros por tipo y estado */}
-                  <div className="flex flex-col md:flex-row md:items-end gap-3">
-                    <div className="flex-1 min-w-full md:min-w-[220px]">
+                  <div className="flex flex-col lg:flex-row lg:items-end gap-3">
+                    <div className="flex-1 min-w-full lg:min-w-[220px]">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
                       <input
                         type="text"
@@ -777,8 +769,8 @@ function App() {
                         className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                       />
                     </div>
-                    <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                      <div className="flex-1 md:flex-none">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
+                      <div className="flex-1 lg:flex-none">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
                         <select
                           value={filterEstado}
@@ -793,7 +785,7 @@ function App() {
                           ))}
                         </select>
                       </div>
-                      <div className="flex-1 md:flex-none">
+                      <div className="flex-1 lg:flex-none">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Soporte</label>
                         <select
                           value={filterTipo}
@@ -811,19 +803,19 @@ function App() {
                       <button
                         type="button"
                         onClick={() => { setFilterEstado(''); setFilterTipo(''); setFilterQuery(''); }}
-                        className="w-full md:w-auto rounded-md border border-gray-300 bg-gray-100 text-gray-700 px-3 py-2 text-sm hover:bg-gray-200"
+                        className="w-full lg:w-auto rounded-md border border-gray-300 bg-gray-100 text-gray-700 px-3 py-2 text-sm hover:bg-gray-200"
                       >
                         Limpiar filtros
                       </button>
                     )}
-                    <div className="ml-0 md:ml-auto w-full md:w-auto">
+                    <div className="ml-0 lg:ml-auto w-full lg:w-auto">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Vista</label>
                       <div className="flex gap-2">
                         <button
                           type="button"
                           onClick={() => setViewMode('lista')}
                           disabled={!canViewTickets}
-                          className={`flex-1 md:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'lista' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
+                          className={`flex-1 lg:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'lista' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
                           style={viewMode === 'lista'
                             ? {
                                 backgroundColor: brandPalette.primary,
@@ -839,7 +831,7 @@ function App() {
                           type="button"
                           onClick={() => setViewMode('calendario')}
                           disabled={!canViewCalendar}
-                          className={`flex-1 md:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'calendario' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
+                          className={`flex-1 lg:flex-none rounded-xl border px-3 py-2 text-sm transition ${viewMode === 'calendario' ? '' : 'bg-gray-100 text-gray-700 border-gray-300'}`}
                           style={viewMode === 'calendario'
                             ? {
                                 backgroundColor: brandPalette.primary,
@@ -856,13 +848,13 @@ function App() {
                   </div>
                 </div>
 
-                <div className="relative overflow-visible md:flex-1 md:overflow-hidden">
+                <div className="relative overflow-visible lg:flex-1 lg:overflow-hidden">
                   {!canViewTickets ? (
-                    <div className="min-h-[240px] md:h-full flex items-center justify-center p-6 text-center text-gray-500">
+                    <div className="min-h-[240px] lg:h-full flex items-center justify-center p-6 text-center text-gray-500">
                       No tienes permisos para ver tickets con este rol.
                     </div>
                   ) : viewMode === 'lista' ? (
-                    <div className="relative md:absolute md:inset-0 overflow-visible md:overflow-hidden">
+                    <div className="relative lg:absolute lg:inset-0 overflow-visible lg:overflow-hidden">
                       <TicketList 
                         tickets={filteredTickets} 
                         estados={estadosTicket}
@@ -880,7 +872,7 @@ function App() {
                       />
                     </div>
                   ) : (
-                    <div className="min-h-[320px] md:h-full overflow-visible md:overflow-auto p-4">
+                    <div className="min-h-[320px] lg:h-full overflow-visible lg:overflow-auto p-4">
                       <CalendarAgenda 
                         tickets={filteredTickets}
                         onSelectTicket={handleEditTicket}
