@@ -270,21 +270,21 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
 
   return (
     <div className="flex flex-col lg:h-full">
-      <div className="flex-none mb-2 rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:px-4">
+      <div className="flex-none mb-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div
-              className="inline-flex items-center rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] mb-1.5"
+              className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] mb-2"
               style={softBadgeStyle}
             >
               Operacion diaria
             </div>
-            <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Listado de Tickets</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">La lista queda al frente y las acciones secundarias se mantienen compactas.</p>
+            <h2 className="text-xl font-semibold text-gray-800">Listado de Tickets</h2>
+            <p className="text-sm text-slate-500 mt-1">Consulta, actualiza y audita tickets con el branding corporativo activo.</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-slate-500 self-start lg:self-auto">
             <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs sm:text-sm font-semibold"
+              className="inline-flex items-center rounded-full px-3 py-1 font-semibold"
               style={softBadgeStyle}
             >
               {tickets.length} ticket{tickets.length === 1 ? '' : 's'}
