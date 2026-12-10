@@ -3,6 +3,63 @@ import { computeDiff } from './auditUtils';
 import { DEFAULT_BRAND } from '../branding';
 import { formatDateTimeDisplay, formatTimeDisplay } from '../datetime';
 
+const hasConfiguredCoordinate = (value) => {
+  if (value === null || value === undefined) return false;
+  return String(value).trim() !== '';
+};
+
+const hasTicketCoordinates = (ticket) => {
+  if (!hasConfiguredCoordinate(ticket?.latitud) || !hasConfiguredCoordinate(ticket?.longitud)) {
+    return false;
+  }
+  const lat = Number(ticket.latitud);
+  const lng = Number(ticket.longitud);
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+};
+
+const buildWazeUrl = (latitud, longitud) =>
+  `https://waze.com/ul?ll=${encodeURIComponent(latitud)},${encodeURIComponent(longitud)}&navigate=yes`;
+
+const buildGoogleMapsUrl = (latitud, longitud) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${latitud},${longitud}`)}`;
+
+const TicketDescription = ({ ticket }) => (
+  <div className="min-w-0">
+    <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 lg:hidden">Descripción</div>
+    <div className="mt-1 text-sm text-gray-800 whitespace-pre-line break-words lg:mt-0">
+      {ticket.descripcion || 'Sin descripción'}
+    </div>
+  </div>
+);
+
+const TicketLocationActions = ({ ticket }) => {
+  if (!hasTicketCoordinates(ticket)) return null;
+  const { latitud, longitud } = ticket;
+
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      <a
+        href={buildWazeUrl(latitud, longitud)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Ir con Waze"
+        className="inline-flex min-h-9 flex-1 items-center justify-center rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 sm:flex-none"
+      >
+        Waze
+      </a>
+      <a
+        href={buildGoogleMapsUrl(latitud, longitud)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Ir con Google Maps"
+        className="inline-flex min-h-9 flex-1 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 sm:flex-none"
+      >
+        Google Maps
+      </a>
+    </div>
+  );
+};
+
 // Componente para mostrar la lista de tickets
 const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTicket, apiUrl, permissions = {}, brandPalette = DEFAULT_BRAND }) => {
   const toUpperValue = (value) => String(value || '').toUpperCase();
@@ -23,12 +80,6 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
       return { date: String(dateString || ''), time: '' };
     }
   };
-
-  const buildMapUrl = (latitud, longitud) =>
-    `https://www.google.com/maps?q=${encodeURIComponent(`${latitud},${longitud}`)}&t=k`;
-
-  const hasCoordinates = (ticket) =>
-    ticket && ticket.latitud !== null && ticket.latitud !== undefined && ticket.longitud !== null && ticket.longitud !== undefined;
 
   const getEstadoClasses = (estado) => {
     switch (estado) {
@@ -325,8 +376,9 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
                     <div className="text-sm text-gray-600">{ticket.telefono || 'Sin teléfono'}</div>
                   </div>
                   
-                  <div className="mb-3 text-sm text-gray-700 whitespace-pre-line break-words">
-                    {ticket.descripcion}
+                  <div className="mb-3 rounded-xl bg-slate-50 px-3 py-2">
+                    <TicketDescription ticket={ticket} />
+                    <TicketLocationActions ticket={ticket} />
                   </div>
                   
                   <div className="grid grid-cols-2 gap-2 text-xs text-gray-500 mb-3">
@@ -342,20 +394,6 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
                     {ticket.fechaProgramada && (
                       <div className="col-span-2">
                         <span className="font-medium">Programado:</span> {formatDateTimeDisplay(ticket.fechaProgramada)}
-                      </div>
-                    )}
-                    {hasCoordinates(ticket) && (
-                      <div className="col-span-2">
-                        <span className="font-medium">Ubicación:</span>{' '}
-                        <a
-                          href={buildMapUrl(ticket.latitud, ticket.longitud)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold"
-                          style={{ color: brandPalette.deep }}
-                        >
-                          Ver mapa satelital
-                        </a>
                       </div>
                     )}
                   </div>
@@ -468,19 +506,9 @@ const TicketList = ({ tickets, estados, onEditTicket, onUpdateStatus, onDeleteTi
                   <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">{ticket.id}</td>
                   <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">{ticket.cliente}</td>
                   <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">{ticket.telefono || '—'}</td>
-                  <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top whitespace-pre-line break-words">
-                    <div>{ticket.descripcion}</div>
-                    {hasCoordinates(ticket) && (
-                      <a
-                        href={buildMapUrl(ticket.latitud, ticket.longitud)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
-                        style={{ backgroundColor: brandPalette.soft, color: brandPalette.deep }}
-                      >
-                        Ver mapa satelital
-                      </a>
-                    )}
+                  <td className="min-w-[16rem] max-w-md px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">
+                    <TicketDescription ticket={ticket} />
+                    <TicketLocationActions ticket={ticket} />
                   </td>
                   <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">{ticket.tipoSoporte}</td>
                   <td className="px-3 py-2 text-sm text-gray-700 leading-relaxed align-top">
