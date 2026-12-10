@@ -992,7 +992,7 @@ function App() {
                               <div className="mt-3 space-y-1 text-sm text-slate-700">
                                 <div>{ticket.tipoSoporte}</div>
                                 <div>{ticket.telefono || 'Sin teléfono'}</div>
-                                <div className="line-clamp-2">{ticket.descripcion}</div>
+                                <div className="whitespace-pre-line break-words">{ticket.descripcion}</div>
                               </div>
                               <div className="mt-3 text-xs font-medium text-slate-600">
                                 Programado: {ticket.fechaProgramada ? formatDateTimeDisplay(ticket.fechaProgramada) : 'Sin fecha'}

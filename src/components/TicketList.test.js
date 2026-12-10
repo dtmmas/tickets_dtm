@@ -38,7 +38,51 @@ test('muestra modal de confirmación con detalles al eliminar', () => {
 
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   expect(screen.getByText(/¿Seguro que deseas eliminar este ticket?/i)).toBeInTheDocument();
-  expect(screen.getByText(/Problema con el internet/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/Problema con el internet/i).length).toBeGreaterThan(0);
+});
+
+test('muestra la descripción y enlaces de Waze y Google Maps cuando hay coordenadas', () => {
+  render(
+    <TicketList
+      tickets={[{
+        ...sampleTickets[0],
+        id: 2,
+        estado: 'pendiente',
+        latitud: 15.6667,
+        longitud: -91.7111
+      }]}
+      estados={estados}
+      onEditTicket={jest.fn()}
+      onUpdateStatus={jest.fn()}
+      onDeleteTicket={jest.fn()}
+      apiUrl={'/api'}
+    />
+  );
+
+  expect(screen.getAllByText(/Problema con el internet/i).length).toBeGreaterThan(0);
+  const wazeLinks = screen.getAllByRole('link', { name: /ir con waze/i });
+  const mapsLinks = screen.getAllByRole('link', { name: /ir con google maps/i });
+  expect(wazeLinks.length).toBeGreaterThan(0);
+  expect(mapsLinks.length).toBeGreaterThan(0);
+  expect(wazeLinks[0]).toHaveAttribute('href', expect.stringContaining('waze.com/ul'));
+  expect(wazeLinks[0].getAttribute('href')).toContain('15.6667');
+  expect(mapsLinks[0]).toHaveAttribute('href', expect.stringContaining('google.com/maps/dir'));
+});
+
+test('no muestra botones de ubicación si el ticket no tiene coordenadas', () => {
+  render(
+    <TicketList
+      tickets={sampleTickets}
+      estados={estados}
+      onEditTicket={jest.fn()}
+      onUpdateStatus={jest.fn()}
+      onDeleteTicket={jest.fn()}
+      apiUrl={'/api'}
+    />
+  );
+
+  expect(screen.queryByRole('link', { name: /ir con waze/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /ir con google maps/i })).not.toBeInTheDocument();
 });
 
 test('bloquea transición no permitida y muestra aviso', () => {
