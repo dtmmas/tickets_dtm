@@ -3,10 +3,18 @@ import { computeDiff } from './auditUtils';
 import { DEFAULT_BRAND } from '../branding';
 import { formatDateTimeDisplay, formatTimeDisplay } from '../datetime';
 
+const hasConfiguredCoordinate = (value) => {
+  if (value === null || value === undefined) return false;
+  return String(value).trim() !== '';
+};
+
 const hasTicketCoordinates = (ticket) => {
-  const lat = Number(ticket?.latitud);
-  const lng = Number(ticket?.longitud);
-  return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  if (!hasConfiguredCoordinate(ticket?.latitud) || !hasConfiguredCoordinate(ticket?.longitud)) {
+    return false;
+  }
+  const lat = Number(ticket.latitud);
+  const lng = Number(ticket.longitud);
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 };
 
 const buildWazeUrl = (latitud, longitud) =>

@@ -72,7 +72,11 @@ test('muestra la descripción y enlaces de Waze y Google Maps cuando hay coorden
 test('no muestra botones de ubicación si el ticket no tiene coordenadas', () => {
   render(
     <TicketList
-      tickets={sampleTickets}
+      tickets={[
+        sampleTickets[0],
+        { ...sampleTickets[0], id: 3, estado: 'pendiente', latitud: null, longitud: null },
+        { ...sampleTickets[0], id: 4, estado: 'pendiente', latitud: '', longitud: '' }
+      ]}
       estados={estados}
       onEditTicket={jest.fn()}
       onUpdateStatus={jest.fn()}
